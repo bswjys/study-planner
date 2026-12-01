@@ -371,6 +371,59 @@ with sync_playwright() as p:
     check('G 콘솔 오류 0건', len(pg.errors) == 0, pg.errors)
 
     ctx.close()
+
+    # =========================================================
+    # H. 예전 기록 호환 — 저장된 '다시 맞추기' 계획에 남은 마태복음 042
+    # =========================================================
+    mt = 39   # BOOKS 인덱스: 마태복음(구약 39권 다음)
+    legacy = {
+        'v': 4, 'target': 3, 'includeSun': True,
+        'checks': {'2026-11-23': ts(2026, 11, 23)},
+        'reb': {
+            'from': '2026-11-24', 'createdAt': '2026-11-23T12:00:00',
+            'items': 8, 'reason': 'rebalance',
+            'orig': [{'b': mt, 'n': n} for n in (40, 41, 42, 43, 44)],
+            'days': [
+                {'date': '2026-11-24', 'round': 1,
+                 'segs': [{'b': mt, 's': 40, 'e': 44, 'n': 5, 'del': []}]},
+                {'date': '2026-11-25', 'round': 1,
+                 'segs': [{'b': 0, 's': 1, 'e': 3, 'n': 3, 'del': []}]},
+            ],
+        },
+    }
+    ctx, pg = new_page(browser)
+    open_app(pg, legacy, '2026-11-24')
+    st = store(pg)
+    reb = st.get('reb') or {}
+    check('H 예전 다시 맞추기 기록 유지', reb.get('from') == '2026-11-24', reb.get('from'))
+    check('H 11/23 체크 기록 그대로', '2026-11-23' in st['checks'], st['checks'])
+    txt = pg.inner_text('main')
+    check('H 오늘(11/24) 4문항으로 표시', '4문항' in txt and '마태복음' in txt, txt[:600])
+    check('H 오늘 카드에 마태복음 040~044 · 삭제 표시',
+          '마태복음 040~044' in txt and '삭제' in txt, txt[:800])
+    pg.click('main [data-action="openAdjust"]')
+    pg.wait_for_timeout(500)
+    boxes = pg.evaluate("""() => {
+        const s = document.querySelector('#sheetBody');
+        return s ? s.querySelectorAll('.chcell').length : -1;
+      }""")
+    check('H 조정 창 성경 번호칸 4개(042 제외)', boxes == 4, boxes)
+    pg.click('#sheetBody [data-action="closeSheet"]')
+    pg.wait_for_timeout(300)
+    tab(pg, 'more')
+    with pg.expect_download() as dl:
+        pg.click('[data-action="export"]')
+    path2 = os.path.join(tempfile.mkdtemp(), 'legacy-reb.json')
+    dl.value.save_as(path2)
+    payload2 = json.load(open(path2)).get('reb') or {}
+    check('H 내보내기 reb — 042 뺐고 4문항',
+          [x['n'] for x in payload2.get('orig', [])] == [40, 41, 43, 44] and
+          payload2.get('days', [{}])[0]['segs'][0]['n'] == 4 and
+          payload2.get('days', [{}])[0]['segs'][0]['del'] == [42],
+          payload2.get('orig'))
+    check('H 콘솔 오류 0건', len(pg.errors) == 0, pg.errors)
+
+    ctx.close()
     browser.close()
 
 print('\n%d PASS / %d FAIL' % (len(PASSES), len(FAILS)))
