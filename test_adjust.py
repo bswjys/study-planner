@@ -56,7 +56,7 @@ def ts(y, m, d):
     return int(datetime(y, m, d, 9, 30, tzinfo=KST).timestamp() * 1000)
 
 
-TOTAL = {3: 9018, 5: 15030, 10: 30060}   # 3,006문항 × 회독
+TOTAL = {3: 9015, 5: 15025, 10: 30050}   # 3,005문항 × 회독
 
 
 def new_page(browser):
@@ -351,7 +351,7 @@ with sync_playwright() as p:
           (st['reb']['partialQ'], st['reb']['partialTotal']))
     items = all_items(pg, 3)
     live = [x for x in items if not x['skip']]
-    check('3회독 — 총 9,018문항 보존', sum(x['q'] for x in live) == TOTAL[3], sum(x['q'] for x in live))
+    check('3회독 — 총 9,015문항 보존', sum(x['q'] for x in live) == TOTAL[3], sum(x['q'] for x in live))
     check('3회독 — 11/24 10문항', {x['date']: x for x in live}['2026-11-24']['q'] == 10)
     check('F 콘솔 오류 0건', len(pg.errors) == 0, pg.errors)
 
@@ -370,7 +370,7 @@ with sync_playwright() as p:
     finish_adjust(pg)
     items = all_items(pg, 10)
     live = [x for x in items if not x['skip']]
-    check('10회독 — 총 30,060문항 보존', sum(x['q'] for x in live) == TOTAL[10], sum(x['q'] for x in live))
+    check('10회독 — 총 30,050문항 보존', sum(x['q'] for x in live) == TOTAL[10], sum(x['q'] for x in live))
     check('10회독 — 오늘 30문항', {x['date']: x for x in live}['2026-11-24']['q'] == 30)
     check('10회독 — 가로 넘침 없음', no_overflow(pg))
     check('G 콘솔 오류 0건', len(pg.errors) == 0, pg.errors)

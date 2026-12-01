@@ -4,7 +4,7 @@
       python3 test_gaeron.py
 
 검증 항목
-- schedule.js 에 66권 467문항(저본 questions_gaeron.json 과 일치) 이 실리고 성경 3,006문항은 그대로
+- schedule.js 에 66권 467문항(저본 questions_gaeron.json 과 일치) 이 실리고 성경 3,005문항은 그대로
 - 사용자 설정(5회독 · 주일 포함 373일)에서 11/23·11/24 기존 완료 기록이 그대로 보존
 - 11/25부터 오늘의 공부 카드에 📖 성경문제 + 📚 개론 예상문제가 함께, 하루 문항 수 표시
 - 회독마다 개론 467문항이 남은 학습일에 배분(5회독 합계 2,335문항 보존)
@@ -61,7 +61,7 @@ def ts(y, m, d):
 
 
 GTOTAL = 467
-TOTAL = {3: 9018, 5: 15030, 10: 30060}
+TOTAL = {3: 9015, 5: 15025, 10: 30050}
 
 
 def gaeron_data():
@@ -224,7 +224,16 @@ with sync_playwright() as p:
           ga and all(b['count'] == gcounts[b['name']] for b in ga['books']),
           ga and [(b['name'], b['count'], gcounts.get(b['name'])) for b in ga['books'] if b['count'] != gcounts.get(b['name'])][:5])
     check('개론 시작일 2026-11-25', ga and ga['start'] == '2026-11-25', ga and ga['start'])
-    check('성경 3,006문항 그대로', sched['meta']['activeQuestions'] == 3006, sched['meta']['activeQuestions'])
+    check('성경 3,005문항 그대로', sched['meta']['activeQuestions'] == 3005, sched['meta']['activeQuestions'])
+    mt = next(b for b in sched['books'] if b['name'] == '마태복음')
+    check('마태복음 173 → 172문항 · 042 삭제',
+          mt['printed'] == 173 and mt['total'] == 172 and mt['deleted'] == [42], mt)
+    check('삭제 문항 4건',
+          sched['meta']['deleted'] == ['마태복음 042', '요한복음 071', '사도행전 045', '로마서 031'],
+          sched['meta']['deleted'])
+    check('인쇄 3,009 · 실제 3,005문항',
+          sched['meta']['printedQuestions'] == 3009 and
+          sum(b['total'] for b in sched['books']) == 3005, sched['meta']['printedQuestions'])
 
     # =========================================================
     # A. 사용자 설정 — 11/23·11/24 기록 보존 + 오늘(11/25) 카드에 성경·개론 함께
@@ -245,7 +254,7 @@ with sync_playwright() as p:
     check('개론 기록은 따로(g) 저장', st.get('g') in ({}, None), st.get('g'))
     txt = pg.inner_text('main')
     check('통계 카드에 교재별 진행률', '교재별 진행률' in txt, txt[:600])
-    check('성경 3,006문항 × 5회독 표시', '3,006문항 × 5회독' in txt, txt[:900])
+    check('성경 3,005문항 × 5회독 표시', '3,005문항 × 5회독' in txt, txt[:900])
     check('개론 467문항 × 5회독 표시', '467문항 × 5회독' in txt, txt[:900])
     check('개론 총 2,335문항 표시', '2,335문항' in txt, txt[:1200])
     pg.screenshot(path=os.path.join(SHOTS, 'gaeron-today-390.png'))
@@ -262,7 +271,7 @@ with sync_playwright() as p:
     g_first = [x['gq'] for x in live if x['date'] >= '2026-11-25']
     check('개론 하루 4~10문항 (고르게 배분)', 4 <= min(g_first) and max(g_first) <= 10,
           (min(g_first), max(g_first)))
-    check('성경 회독 합계 15,030문항 그대로', sum(x['q'] for r in range(1, 6) for x in items[r]) == TOTAL[5],
+    check('성경 회독 합계 15,025문항 그대로', sum(x['q'] for r in range(1, 6) for x in items[r]) == TOTAL[5],
           sum(x['q'] for r in range(1, 6) for x in items[r]))
     check('A 콘솔 오류 0건', len(pg.errors) == 0, pg.errors)
     check('A 390px 넘침 없음', no_overflow(pg))
@@ -378,7 +387,7 @@ with sync_playwright() as p:
     items = rounds_items(pg, 3)
     sums = gsum(items)
     check('3회독 — 회독별 개론 467', all(sums[r] == GTOTAL for r in range(1, 4)), sums)
-    check('3회독 — 성경 9,018문항 보존', sum(x['q'] for r in range(1, 4) for x in items[r]) == TOTAL[3],
+    check('3회독 — 성경 9,015문항 보존', sum(x['q'] for r in range(1, 4) for x in items[r]) == TOTAL[3],
           sum(x['q'] for r in range(1, 4) for x in items[r]))
     tab(pg, 'today')
     check('3회독 — 390px 넘침 없음', no_overflow(pg))
@@ -387,7 +396,7 @@ with sync_playwright() as p:
     items = rounds_items(pg, 10)
     sums = gsum(items)
     check('10회독 — 회독별 개론 467', all(sums[r] == GTOTAL for r in range(1, 11)), sums)
-    check('10회독 — 성경 30,060문항 보존', sum(x['q'] for r in range(1, 11) for x in items[r]) == TOTAL[10],
+    check('10회독 — 성경 30,050문항 보존', sum(x['q'] for r in range(1, 11) for x in items[r]) == TOTAL[10],
           sum(x['q'] for r in range(1, 11) for x in items[r]))
     open_adjust(pg)
     a = adj_state(pg)
@@ -432,10 +441,12 @@ with sync_playwright() as p:
     # =========================================================
     idx = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
     sw = open(os.path.join(ROOT, 'sw.js'), encoding='utf-8').read()
-    check('index.html 스크립트 버전 맞춤', 'app.js?v=8' in idx and 'schedule.js?v=8' in idx,
+    m = re.search(r'app\.js\?v=(\d+)', idx)
+    ver = m.group(1) if m else ''
+    check('index.html 스크립트 버전 맞춤', bool(ver) and ('schedule.js?v=' + ver) in idx,
           [l for l in idx.splitlines() if 'app.js' in l or 'schedule.js' in l])
-    check('sw.js 캐시 v8', "jangsin-planner-v8" in sw, sw.splitlines()[2])
-    check('sw.js 자산 버전 맞춤', "./app.js?v=8" in sw and "./schedule.js?v=8" in sw)
+    check('sw.js 캐시 v' + (ver or '?'), bool(ver) and ('jangsin-planner-v' + ver) in sw, sw.splitlines()[2])
+    check('sw.js 자산 버전 맞춤', bool(ver) and ('./app.js?v=' + ver) in sw and ('./schedule.js?v=' + ver) in sw)
 
     # 라이브 화면(390px) 캡처 — 오늘 탭
     open_app(pg, SEED5, '2026-11-25')

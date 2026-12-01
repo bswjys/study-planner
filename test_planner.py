@@ -54,7 +54,7 @@ KST = ZoneInfo('Asia/Seoul')
 
 def ts(y, m, d):
     return int(datetime(y, m, d, 9, 30, tzinfo=KST).timestamp() * 1000)
-TOTAL_Q = 9018   # 3,006문항 × 3회독
+TOTAL_Q = 9015   # 3,005문항 × 3회독
 
 
 def new_page(browser):
@@ -159,7 +159,7 @@ with sync_playwright() as p:
     check('Day 1 완료 표시', items[0]['done'] is True, items[0])
     q_day1 = items[0]['q']
     qs = [x['q'] for x in items]
-    check('373일 합계 9,018문항', sum(qs) == TOTAL_Q, sum(qs))
+    check('373일 합계 9,015문항', sum(qs) == TOTAL_Q, sum(qs))
     check('하루 분량 21~29', 21 <= min(qs) and max(qs) <= 29, (min(qs), max(qs)))
     pg.click('.chip[data-round="1"]')
     pg.wait_for_timeout(150)
@@ -224,7 +224,7 @@ with sync_playwright() as p:
     check('재조정 저장 · 11/27부터', bool(reb) and reb['from'] == '2026-11-27', reb and reb['from'])
     check('재조정 일수 369일', reb['dayCount'] == 369, reb['dayCount'])
     check('기록 유지', st['checks'] == {'2026-11-23': ts(2026, 11, 23)}, st['checks'])
-    check('남은 문항 = 9,018 - Day1', reb['items'] == TOTAL_Q - q_day1, (reb['items'], q_day1))
+    check('남은 문항 = 9,015 - Day1', reb['items'] == TOTAL_Q - q_day1, (reb['items'], q_day1))
     check('재조정 합계 = 남은 문항', sum(d['q'] for d in reb['days']) == TOTAL_Q - q_day1,
           sum(d['q'] for d in reb['days']))
     check('마지막 재조정 날 2027-11-30', reb['days'][-1]['date'] == '2027-11-30', reb['days'][-1]['date'])
@@ -235,13 +235,13 @@ with sync_playwright() as p:
     check('넘어간 날 3일(11/24~26)', [x['date'] for x in skipped] == ['2026-11-24', '2026-11-25', '2026-11-26'],
           [x['date'] for x in skipped])
     check('재조정 후 총 373줄', len(items) == 373, len(items))
-    check('재조정 후 합계 9,018문항', sum(x['q'] for x in live) == TOTAL_Q, sum(x['q'] for x in live))
+    check('재조정 후 합계 9,015문항', sum(x['q'] for x in live) == TOTAL_Q, sum(x['q'] for x in live))
     check('마지막 학습일 2027-11-30', live[-1]['date'] == '2027-11-30', live[-1])
     qs = [x['q'] for x in live if x['date'] >= '2026-11-27']
     check('남은 날 하루 22~27문항', 22 <= min(qs) and max(qs) <= 27, (min(qs), max(qs)))
     check('오늘(11/27) 분량 배정', any(x['date'] == '2026-11-27' for x in live))
 
-    # 권별 일정도 66권 3,006문항이 그대로 남아 있는지
+    # 권별 일정도 66권 3,005문항이 그대로 남아 있는지
     pg.click('[data-action="mode"][data-mode="book"]')
     pg.wait_for_timeout(250)
     books = pg.evaluate("""() => [...document.querySelectorAll('main .list > button.item')].map(el => {
@@ -250,7 +250,12 @@ with sync_playwright() as p:
         return m ? Number(m[2]) : null;
       }).filter(v => v !== null)""")
     check('권별 66권', len(books) == 66, len(books))
-    check('권별 합계 3,006문항', sum(books) == 3006, sum(books))
+    check('권별 합계 3,005문항', sum(books) == 3005, sum(books))
+    mt_text = pg.evaluate("""() => {
+        const el = document.querySelector('main .list > button.item[data-book="39"]');
+        return el ? el.innerText : '';
+      }""")
+    check('마태복음 172문항 · 삭제 042 제외 표시', '172문항' in mt_text and '삭제 042 제외' in mt_text, mt_text)
     pg.click('[data-action="mode"][data-mode="date"]')
     pg.wait_for_timeout(200)
 
@@ -310,7 +315,7 @@ with sync_playwright() as p:
     pg.click('main [data-action="rebalance"]')
     pg.wait_for_timeout(600)
     reb = store(pg)['reb']
-    check('10회독 재조정 남은 30,060문항', bool(reb) and sum(d['q'] for d in reb['days']) == 30060 - q0,
+    check('10회독 재조정 남은 30,050문항', bool(reb) and sum(d['q'] for d in reb['days']) == 30050 - q0,
           (reb and sum(d['q'] for d in reb['days']), q0))
     check('10회독 재조정 12/01부터', bool(reb) and reb['from'] == '2026-12-01', reb and reb['from'])
     over = pg.evaluate('Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - window.innerWidth')

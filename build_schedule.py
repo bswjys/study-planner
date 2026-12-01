@@ -113,7 +113,7 @@ def main():
             'books': gaeron_books,
         },
     }
-    assert printed_total == 3009 and active_total == 3006 and days == 320, payload['meta']
+    assert printed_total == 3009 and active_total == 3005 and days == 320, payload['meta']
 
     with open(args.out, 'w', encoding='utf-8') as f:
         f.write('/* 자동 생성: build_schedule.py — 직접 고치지 마세요 */\n')

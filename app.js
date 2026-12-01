@@ -259,8 +259,14 @@
       var printed = BOOKS[b].printed;
       var st = clampInt(s.s, 1, printed), en = clampInt(s.e, 1, printed);
       if (en < st) return;
+      // 저장된 계획에 남아 있어도 정오표로 삭제된 문항은 학습량에서 빼 둔다
+      var bookDel = (BOOKS[b].deleted || []).filter(function (n) { return n >= st && n <= en; });
       var del = Array.isArray(s.del) ? s.del.map(function (n) { return Number(n); }) : [];
-      var delIn = del.filter(function (n) { return n >= st && n <= en; });
+      var delIn = [];
+      del.concat(bookDel).forEach(function (n) {
+        if (n >= st && n <= en && delIn.indexOf(n) < 0) delIn.push(n);
+      });
+      delIn.sort(function (a, b) { return a - b; });
       out.push({ b: b, s: st, e: en, n: Math.max(0, en - st + 1 - delIn.length), del: delIn });
     });
     return out;
@@ -1023,7 +1029,7 @@
       '<div class="info-row"><span class="k">범위</span><span class="v">' + META.books + '권 ' + nf(META.printedQuestions) + '문항 × ' + P.n + '회독' +
       (GAER && GTOTAL ? ' + 개론 ' + nf(GTOTAL) + '문항 × ' + Math.max(1, Math.round(G.total / GTOTAL)) + '회독' : '') + '</span></div>' +
       '<div class="info-row"><span class="k">삭제 문항</span><span class="v" style="font-size:12.5px">' + META.deleted.join(' · ') + '</span></div>' +
-      '<div class="info-row"><span class="k">앱 버전</span><span class="v">1.5.0</span></div>' +
+      '<div class="info-row"><span class="k">앱 버전</span><span class="v">1.5.1</span></div>' +
       '</div>';
 
     h += '<div class="section-title">홈 화면에 추가</div>' +
