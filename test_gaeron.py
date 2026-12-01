@@ -448,6 +448,16 @@ with sync_playwright() as p:
     check('sw.js 캐시 v' + (ver or '?'), bool(ver) and ('jangsin-planner-v' + ver) in sw, sw.splitlines()[2])
     check('sw.js 자산 버전 맞춤', bool(ver) and ('./app.js?v=' + ver) in sw and ('./schedule.js?v=' + ver) in sw)
 
+    # 더보기 — 범위·삭제 문항 표시
+    open_app(pg, SEED5, '2026-11-25')
+    tab(pg, 'more')
+    pg.wait_for_timeout(300)
+    mtxt = pg.inner_text('main')
+    check('더보기 1회독 범위 3,005문항', '권 3,005문항' in mtxt and '3,009' not in mtxt, mtxt[:1200])
+    check('더보기 삭제 문항 마태복음 042 포함',
+          '마태복음 042 · 요한복음 071 · 사도행전 045 · 로마서 031' in mtxt.replace('\n', ''),
+          mtxt[-700:])
+
     # 라이브 화면(390px) 캡처 — 오늘 탭
     open_app(pg, SEED5, '2026-11-25')
     tab(pg, 'today')

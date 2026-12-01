@@ -983,7 +983,7 @@
       '<span class="t2">일요일도 학습일에 넣어요 · 주일 포함 ' + DATES_SUN.length + '일 · 제외 ' + DATES_WEEK.length + '일</span></span>' +
       '<span class="sw' + (store.includeSun ? ' on' : '') + '"><i></i></span></button>' +
       '<div class="info-row"><span class="k">회독당</span><span class="v">' + P.rounds[0].days + '일 · 하루 ' + perDayOf(P.rounds[0].days) + '</span></div>' +
-      '<div class="info-row"><span class="k">1회독 범위</span><span class="v">' + META.books + '권 ' + nf(META.printedQuestions) + '문항</span></div>' +
+      '<div class="info-row"><span class="k">1회독 범위</span><span class="v">' + META.books + '권 ' + nf(META.activeQuestions) + '문항</span></div>' +
       (GAER && GTOTAL
         ? '<div class="info-row"><span class="k">개론 예상문제</span><span class="v">' + GBOOKS.length + '권 ' + nf(GTOTAL) + '문항 · 회독마다</span></div>'
         : '') +
@@ -1026,7 +1026,7 @@
     h += '<div class="section-title">학습 정보</div><div class="list">' +
       '<div class="info-row"><span class="k">공부 기간</span><span class="v">' + META.start.replace(/-/g, '.') + ' ~ ' + META.end.replace(/-/g, '.') + '</span></div>' +
       '<div class="info-row"><span class="k">학습일</span><span class="v">' + studyDayLabel() + '</span></div>' +
-      '<div class="info-row"><span class="k">범위</span><span class="v">' + META.books + '권 ' + nf(META.printedQuestions) + '문항 × ' + P.n + '회독' +
+      '<div class="info-row"><span class="k">범위</span><span class="v">' + META.books + '권 ' + nf(META.activeQuestions) + '문항 × ' + P.n + '회독' +
       (GAER && GTOTAL ? ' + 개론 ' + nf(GTOTAL) + '문항 × ' + Math.max(1, Math.round(G.total / GTOTAL)) + '회독' : '') + '</span></div>' +
       '<div class="info-row"><span class="k">삭제 문항</span><span class="v" style="font-size:12.5px">' + META.deleted.join(' · ') + '</span></div>' +
       '<div class="info-row"><span class="k">앱 버전</span><span class="v">1.5.1</span></div>' +
